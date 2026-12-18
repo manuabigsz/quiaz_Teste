@@ -1,4 +1,5 @@
-// Quiz geek da ilha: servidor do quiz com ranking compartilhado.
+// Quiz da ilha: servidor dos quizzes com ranking compartilhado.
+// Serve o quiz geek em / e o de conhecimentos gerais em /geral/, cada um com seu ranking.
 // Rodar: go run .   (ou: go run . -addr :9000)
 package main
 
@@ -18,7 +19,10 @@ import (
 )
 
 //go:embed index.html
-var page []byte
+var pageGeek []byte
+
+//go:embed geral.html
+var pageGeral []byte
 
 type Score struct {
 	Name string `json:"name"`
@@ -27,26 +31,28 @@ type Score struct {
 	At   int64  `json:"at"`
 }
 
-var (
-	mu     sync.Mutex
+type Quiz struct {
+	page   []byte
+	file   string
 	scores []Score
-	file   = "ranking.json"
-)
+}
 
-func save() {
-	b, _ := json.MarshalIndent(scores, "", "  ")
-	if err := os.WriteFile(file, b, 0o644); err != nil {
+var mu sync.Mutex
+
+func (q *Quiz) save() {
+	b, _ := json.MarshalIndent(q.scores, "", "  ")
+	if err := os.WriteFile(q.file, b, 0o644); err != nil {
 		log.Println("erro ao salvar ranking:", err)
 	}
 }
 
-func handleScores(w http.ResponseWriter, r *http.Request) {
+func (q *Quiz) handleScores(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	mu.Lock()
 	defer mu.Unlock()
 	switch r.Method {
 	case http.MethodGet:
-		out := append([]Score{}, scores...)
+		out := append([]Score{}, q.scores...)
 		sort.Slice(out, func(i, j int) bool { return out[i].Pts > out[j].Pts })
 		json.NewEncoder(w).Encode(out)
 	case http.MethodPost:
@@ -60,16 +66,16 @@ func handleScores(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, `{"error":"dados inválidos"}`, http.StatusBadRequest)
 			return
 		}
-		for _, x := range scores {
+		for _, x := range q.scores {
 			if strings.EqualFold(x.Name, s.Name) {
 				http.Error(w, `{"error":"nome já jogou"}`, http.StatusConflict)
 				return
 			}
 		}
 		s.At = time.Now().UnixMilli()
-		scores = append(scores, s)
-		save()
-		log.Printf("%s fez %d pontos (%d acertos)", s.Name, s.Pts, s.Ok)
+		q.scores = append(q.scores, s)
+		q.save()
+		log.Printf("[%s] %s fez %d pontos (%d acertos)", q.file, s.Name, s.Pts, s.Ok)
 		w.WriteHeader(http.StatusCreated)
 		json.NewEncoder(w).Encode(s)
 	case http.MethodDelete: // zera o ranking: curl -X DELETE http://localhost:8080/api/scores
@@ -77,8 +83,8 @@ func handleScores(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, `{"error":"só da máquina que roda o servidor"}`, http.StatusForbidden)
 			return
 		}
-		scores = nil
-		save()
+		q.scores = nil
+		q.save()
 		w.WriteHeader(http.StatusNoContent)
 	default:
 		http.Error(w, "", http.StatusMethodNotAllowed)
@@ -108,22 +114,30 @@ func main() {
 	if p := os.Getenv("PORT"); p != "" {
 		*addr = ":" + p
 	}
-	if b, err := os.ReadFile(file); err == nil {
-		json.Unmarshal(b, &scores)
-	}
-	http.HandleFunc("/api/scores", handleScores)
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
-			http.NotFound(w, r)
-			return
+	http.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	for prefix, q := range map[string]*Quiz{
+		"/":       {page: pageGeek, file: "ranking.json"},
+		"/geral/": {page: pageGeral, file: "ranking-geral.json"},
+	} {
+		prefix, q := prefix, q // go 1.20: cada volta do laço precisa da sua própria cópia
+		if b, err := os.ReadFile(q.file); err == nil {
+			json.Unmarshal(b, &q.scores)
 		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(page)
-	})
+		http.HandleFunc(prefix+"api/scores", q.handleScores)
+		http.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != prefix {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Write(q.page)
+		})
+	}
 	_, port, _ := net.SplitHostPort(*addr)
-	fmt.Println("Quiz geek da ilha rodando! Mande este endereço pra galera:")
+	fmt.Println("Quiz da ilha rodando! Mande um destes endereços pra galera:")
 	for _, ip := range localIPs() {
-		fmt.Printf("  http://%s:%s\n", ip, port)
+		fmt.Printf("  Quiz geek:                 http://%s:%s/\n", ip, port)
+		fmt.Printf("  Quiz conhecimentos gerais: http://%s:%s/geral/\n", ip, port)
 	}
 	fmt.Printf("  (nesta máquina: http://localhost:%s)\n", port)
 	log.Fatal(http.ListenAndServe(*addr, nil))

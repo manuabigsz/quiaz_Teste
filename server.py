@@ -1,4 +1,8 @@
-"""Quiz geek da ilha: servidor do quiz com ranking compartilhado (só biblioteca padrão).
+"""Quiz da ilha: servidor dos quizzes com ranking compartilhado (só biblioteca padrão).
+
+Serve dois jogos, cada um com seu ranking:
+  /         quiz geek                  (index.html, ranking.json)
+  /geral/   quiz de conhecimentos gerais (geral.html, ranking-geral.json)
 
 Rodar:  python server.py          (outra porta: python server.py 9000)
 """
@@ -13,14 +17,33 @@ from pathlib import Path
 from socketserver import TCPServer
 
 DIR = Path(__file__).resolve().parent
-PAGE = (DIR / "index.html").read_bytes()
-FILE = DIR / "ranking.json"
 lock = threading.Lock()
-scores = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else []
 
 
-def save():
-    FILE.write_text(json.dumps(scores, ensure_ascii=False, indent=2), encoding="utf-8")
+class Quiz:
+    def __init__(self, page, ranking):
+        self.page = (DIR / page).read_bytes()
+        self.file = DIR / ranking
+        self.scores = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else []
+
+    def save(self):
+        self.file.write_text(json.dumps(self.scores, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+# prefixo da URL -> quiz
+QUIZZES = {
+    "/geral": Quiz("geral.html", "ranking-geral.json"),
+    "": Quiz("index.html", "ranking.json"),
+}
+
+
+def route(raw):
+    """Devolve (quiz, resto do caminho). '/geral/api/scores' -> (quiz geral, '/api/scores')."""
+    path = raw.split("?")[0]
+    for prefix, quiz in QUIZZES.items():
+        if prefix and (path == prefix or path.startswith(prefix + "/")):
+            return quiz, path[len(prefix):]
+    return QUIZZES[""], path
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -36,24 +59,31 @@ class Handler(BaseHTTPRequestHandler):
         self.send(code, json.dumps(obj, ensure_ascii=False).encode())
 
     def do_GET(self):
-        path = self.path.split("?")[0]
-        if path == "/healthz":
+        quiz, path = route(self.path)
+        if self.path.split("?")[0] == "/healthz":
             self.send(200, b"ok", "text/plain")
+        elif path == "":  # /geral sem barra: a página usa caminhos relativos
+            self.send_response(301)
+            self.send_header("Location", self.path.split("?")[0] + "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         elif path == "/":
-            self.send(200, PAGE, "text/html; charset=utf-8")
+            self.send(200, quiz.page, "text/html; charset=utf-8")
         elif path == "/api/scores":
             with lock:
-                self.js(200, sorted(scores, key=lambda s: -s["pts"]))
+                self.js(200, sorted(quiz.scores, key=lambda s: -s["pts"]))
         else:
             self.send(404)
 
     def do_HEAD(self):
         # health check do Render e afins
-        self.send_response(200 if self.path.split("?")[0] in ("/", "/healthz") else 404)
+        _, path = route(self.path)
+        self.send_response(200 if path in ("/", "/healthz") else 404)
         self.end_headers()
 
     def do_POST(self):
-        if self.path.split("?")[0] != "/api/scores":
+        quiz, path = route(self.path)
+        if path != "/api/scores":
             return self.send(404)
         try:
             n = int(self.headers.get("Content-Length", 0))
@@ -67,23 +97,25 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self.js(400, {"error": "dados inválidos"})
         with lock:
-            if any(x["name"].lower() == name.lower() for x in scores):
+            if any(x["name"].lower() == name.lower() for x in quiz.scores):
                 return self.js(409, {"error": "nome já jogou"})
             row = {"name": name, "pts": pts, "ok": ok, "at": int(time.time() * 1000)}
-            scores.append(row)
-            save()
-        print(f"{name} fez {pts} pontos ({ok} acertos)", flush=True)
+            quiz.scores.append(row)
+            quiz.save()
+        print(f"[{quiz.file.stem}] {name} fez {pts} pontos ({ok} acertos)", flush=True)
         self.js(201, row)
 
     def do_DELETE(self):
         # zera o ranking: curl -X DELETE http://localhost:8080/api/scores
-        if self.path.split("?")[0] != "/api/scores":
+        #             ou: curl -X DELETE http://localhost:8080/geral/api/scores
+        quiz, path = route(self.path)
+        if path != "/api/scores":
             return self.send(404)
         if self.client_address[0] not in ("127.0.0.1", "::1"):
             return self.js(403, {"error": "só da máquina que roda o servidor"})
         with lock:
-            scores.clear()
-            save()
+            quiz.scores.clear()
+            quiz.save()
         self.send(204)
 
     def log_message(self, *args):
@@ -112,9 +144,11 @@ def local_ip():
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 8080))
     server = Server(("0.0.0.0", port), Handler)  # abre a porta antes de qualquer outra coisa
-    print(f"Quiz geek da ilha rodando na porta {port}", flush=True)
+    print(f"Quiz da ilha rodando na porta {port}", flush=True)
     if not os.environ.get("RENDER"):
-        print("Mande este endereço pra galera:")
-        print(f"  http://{local_ip()}:{port}")
+        ip = local_ip()
+        print("Mande um destes endereços pra galera:")
+        print(f"  Quiz geek:                 http://{ip}:{port}/")
+        print(f"  Quiz conhecimentos gerais: http://{ip}:{port}/geral/")
         print(f"  (nesta máquina: http://localhost:{port})", flush=True)
     server.serve_forever()

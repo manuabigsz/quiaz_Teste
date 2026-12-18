@@ -1,18 +1,21 @@
-QUIZ GEEK DA ILHA
-=================
+QUIZ DA ILHA
+============
 
 Uma pessoa roda o servidor e todo mundo joga pelo navegador, cada um na sua máquina.
 
 1. Na pasta do quiz, rode UM destes (o que tiver instalado):
      python server.py          (outra porta: python server.py 9000)
      go run .                  (outra porta: go run . -addr :9000)
-2. O terminal mostra o endereço, tipo http://10.x.x.x:8080. Mande pra galera.
+2. O terminal mostra os endereços. Mande pra galera:
+     quiz geek:                 http://10.x.x.x:8080/
+     quiz conhecimentos gerais: http://10.x.x.x:8080/geral/
 3. Cada um coloca o nome, joga as 40 perguntas e entra no ranking (atualiza sozinho).
 
-- O ranking fica salvo em ranking.json, na mesma pasta.
+- Cada quiz tem seu ranking: ranking.json (geek) e ranking-geral.json (gerais).
 - Cada nome joga uma vez só.
 - Para zerar o ranking (só na máquina do servidor):
-    curl -X DELETE http://localhost:8080/api/scores
+    curl -X DELETE http://localhost:8080/api/scores         (geek)
+    curl -X DELETE http://localhost:8080/geral/api/scores   (gerais)
   ou apague o ranking.json com o servidor parado.
 - Se o firewall perguntar, libere o acesso na rede privada.
 - Abrir o index.html direto (sem servidor) também funciona, só que sem ranking.

@@ -1,6 +1,11 @@
-# Quiz geek da ilha
+# Quiz da ilha
 
-Quiz estilo Kahoot com 40 perguntas difíceis de cultura geek: filmes, séries, games, anime, HQs e RPG. Cada pessoa joga no próprio navegador e o resultado entra num ranking compartilhado.
+Dois quizzes estilo Kahoot, servidos pelo mesmo servidor, cada um com seu ranking:
+
+- **Quiz geek** (`/`): 40 perguntas difíceis de filmes, séries, games, anime, HQs e RPG.
+- **Quiz de conhecimentos gerais** (`/geral/`): 40 perguntas de IA, atualidades, mundo e conhecimentos gerais.
+
+Cada pessoa joga no próprio navegador e o resultado entra no ranking. Cada pergunta tem peso 1, 2 ou 3, e as difíceis valem mais.
 
 ## Rodar local
 
@@ -20,11 +25,13 @@ No plano free o serviço dorme depois de 15 minutos sem acesso (o primeiro acess
 
 ## Ranking
 
-- Salvo em `ranking.json`; cada nome joga uma vez.
-- Zerar (na máquina do servidor): `curl -X DELETE http://localhost:8080/api/scores`.
+- Quiz geek: salvo em `ranking.json`. Conhecimentos gerais: `ranking-geral.json`. Cada nome joga uma vez em cada quiz.
+- Zerar (na máquina do servidor): `curl -X DELETE http://localhost:8080/api/scores` (geek) ou `curl -X DELETE http://localhost:8080/geral/api/scores` (gerais).
 
 ## Arquivos
 
-- `index.html`: o jogo (perguntas embutidas; abre até sem servidor, só que sem ranking)
+- `index.html`: o quiz geek (perguntas embutidas; abre até sem servidor, só que sem ranking)
+- `geral.html`: o quiz de conhecimentos gerais, mesmo jogo com outras perguntas
 - `server.py`: servidor em Python, só biblioteca padrão
 - `main.go`: o mesmo servidor em Go
+- `Dockerfile`: para publicar no Railway, Northflank e afins
