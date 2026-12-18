@@ -4,4 +4,5 @@ services:
     runtime: python
     plan: free
     buildCommand: "echo sem dependencias"
-    startCommand: "python server.py"
+    startCommand: "python -u server.py"
+    healthCheckPath: /healthz
