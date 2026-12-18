@@ -56,7 +56,7 @@ func handleScores(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.Name = strings.TrimSpace(s.Name)
-		if s.Name == "" || len([]rune(s.Name)) > 30 || s.Pts < 0 || s.Pts > 40000 || s.Ok < 0 || s.Ok > 40 {
+		if s.Name == "" || len([]rune(s.Name)) > 30 || s.Pts < 0 || s.Pts > 120000 || s.Ok < 0 || s.Ok > 40 {
 			http.Error(w, `{"error":"dados inválidos"}`, http.StatusBadRequest)
 			return
 		}

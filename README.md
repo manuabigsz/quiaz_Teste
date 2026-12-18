@@ -1,6 +1,6 @@
 # Quiz geek da ilha
 
-Quiz estilo Kahoot com 40 perguntas de computação, heróis e cultura geek. Cada pessoa joga no próprio navegador e o resultado entra num ranking compartilhado.
+Quiz estilo Kahoot com 40 perguntas difíceis de cultura geek: filmes, séries, games, anime, HQs e RPG. Cada pessoa joga no próprio navegador e o resultado entra num ranking compartilhado.
 
 ## Rodar local
 

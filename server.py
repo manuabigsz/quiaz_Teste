@@ -62,7 +62,7 @@ class Handler(BaseHTTPRequestHandler):
             s = json.loads(self.rfile.read(n))
             name = str(s["name"]).strip()
             pts, ok = int(s["pts"]), int(s["ok"])
-            if not name or len(name) > 30 or not 0 <= pts <= 40000 or not 0 <= ok <= 40:
+            if not name or len(name) > 30 or not 0 <= pts <= 120000 or not 0 <= ok <= 40:
                 raise ValueError
         except Exception:
             return self.js(400, {"error": "dados inválidos"})
