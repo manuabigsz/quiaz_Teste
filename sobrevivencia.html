@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz de sobrevivência da ilha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#cbbfd8;--line:#3a2742;--card:#251829;--rose:#ff7a95;--lilac:#a48bd6;--teal:#4fc3b5;--sky:#6aa8ff;--ok:#5fd68a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn{background:var(--rose);color:#1a0f1f;font-weight:600;padding:14px 26px;min-height:48px;font-size:17px}
+.btn:hover{filter:brightness(1.08)}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 48px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px;color:var(--soft);font-size:14px}
+.top b{color:var(--ink);font-family:"Inter Tight";font-size:18px}
+#home{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){#home{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:300;letter-spacing:-.02em}
+.hero h1 b{font-weight:800}
+.hero p{color:var(--soft);max-width:52ch;font-size:17px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:26px 0}
+.tiles i{display:block;aspect-ratio:1;border-radius:16px}
+.rules{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:8px}
+.rules li{padding-left:22px;position:relative}.rules li::before{content:"";position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:3px;background:var(--rose)}
+.board{background:var(--card);border-radius:20px;padding:22px}
+.board h2{font-size:24px;margin-bottom:14px}
+.rk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rk li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff0a}
+.rk li.me{background:#ff7a9533;outline:1px solid var(--rose)}
+.rk .n{font-family:"Inter Tight";font-weight:800;color:var(--soft)}
+.rk li:nth-child(1) .n{color:#ffd36b}.rk li:nth-child(2) .n{color:#d9d9e6}.rk li:nth-child(3) .n{color:#e0a27a}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .p{font-weight:600;font-variant-numeric:tabular-nums}
+.muted{color:var(--soft);font-size:14px}
+.lbl{display:block;font-weight:600;margin-bottom:6px}.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 220px;font:inherit;font-size:16px;padding:12px 14px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.row input:focus-visible{outline:3px solid var(--rose)}
+</style>
+<div class="wrap">
+<div class="top"><b>Quiz de sobrevivência da ilha</b><span id="prog">40 perguntas · primeiros socorros, natureza e emergências</span></div>
+
+<section id="home">
+<div class="hero">
+<h1>Quem <b>sobrevive</b> na ilha?</h1>
+<div class="tiles" aria-hidden="true"><i style="background:var(--rose)"></i><i style="background:var(--lilac)"></i><i style="background:var(--teal)"></i><i style="background:var(--sky)"></i></div>
+<ul class="rules">
+<li>40 perguntas, cada uma com tempo.</li>
+<li>Cada pergunta tem peso 1, 2 ou 3: as mais difíceis valem mais pontos.</li>
+<li>Acertou rápido, mais pontos: até 1.000 × o peso da pergunta.</li>
+<li>Cada pessoa joga uma vez. Sem Google!</li>
+</ul>
+<label class="lbl" for="nm">Seu nome</label><div class="row"><input id="nm" maxlength="30" autocomplete="off" placeholder="Como vai aparecer no ranking"><button class="btn" id="go">Começar</button></div>
+<p class="muted" id="already" hidden></p>
+</div>
+<aside class="board"><h2>Ranking</h2><ol class="rk" id="rk"><li><span class="n">…</span><span class="nm muted">Carregando</span><span></span></li></ol></aside>
+</section>
+
+<style>
+#play{display:grid;gap:22px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--rose);width:100%}
+.qhead{display:flex;justify-content:space-between;gap:16px;align-items:center;color:var(--soft);font-size:15px}
+.clock{font-family:"Inter Tight";font-weight:800;font-size:40px;color:var(--ink);font-variant-numeric:tabular-nums}
+#qt{font-size:clamp(26px,4.2vw,44px);font-weight:600;min-height:2.2em}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.ans{grid-template-columns:minmax(0,1fr)}}
+.ans button{display:flex;align-items:center;gap:14px;text-align:left;min-height:96px;padding:18px 20px;color:#1a0f1f;font-weight:600;font-size:19px;line-height:1.25;transition:transform .12s,opacity .2s}
+.ans button:hover:not(:disabled){transform:translateY(-2px)}
+.ans button span{flex:none;width:38px;height:38px;border-radius:10px;background:#1a0f1f26;display:grid;place-items:center;font-family:"Inter Tight";font-weight:800}
+.ans button:nth-child(1){background:var(--rose)}.ans button:nth-child(2){background:var(--lilac)}.ans button:nth-child(3){background:var(--teal)}.ans button:nth-child(4){background:var(--sky)}
+.ans button.dim{opacity:.28}
+.ans button.right{outline:4px solid #fff}
+.ans button:disabled{cursor:default}
+.fb{border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center}
+.fb.ok{background:#5fd68a24;border:1px solid var(--ok)}.fb.bad{background:#ff6b6b1f;border:1px solid var(--bad)}
+.fb h2{font-size:28px}.fb.ok h2{color:var(--ok)}.fb.bad h2{color:var(--bad)}
+.fb p{margin:0;color:var(--soft);grid-column:1}
+.fb .btn{grid-row:1/3;grid-column:2}
+@media(max-width:600px){.fb{grid-template-columns:minmax(0,1fr)}.fb .btn{grid-row:auto;grid-column:1}}
+</style>
+<section id="play" hidden>
+<div class="bar"><i id="tb"></i></div>
+<div class="qhead"><span id="qn"></span><span class="clock" id="clk"></span><span id="sc"></span></div>
+<h2 id="qt"></h2>
+<div class="ans" id="ans"></div>
+<div class="fb" id="fb" hidden><h2 id="fbh"></h2><button class="btn" id="nx">Próxima</button><p id="fbt"></p></div>
+</section>
+
+<style>
+#end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:820px){#end{grid-template-columns:minmax(0,1fr)}}
+#end .big{font-size:clamp(64px,12vw,120px);font-weight:800;color:var(--rose)}
+#end h1{font-size:clamp(32px,5vw,48px);font-weight:300;margin-bottom:10px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0;color:var(--soft)}
+.stats b{display:block;font-family:"Inter Tight";font-size:30px;color:var(--ink)}
+</style>
+<section id="end" hidden>
+<div><h1 id="eh">Fim de jogo!</h1><div class="big" id="ept">0</div><div class="muted">pontos</div>
+<div class="stats"><div><b id="eok">0</b>acertos de 40</div><div><b id="epos">–</b>posição no ranking</div></div>
+<p class="muted" id="esave"></p></div>
+<aside class="board"><h2>Ranking</h2><ol class="rk" id="rk2"></ol></aside>
+</section>
+</div>
+
+<script>
+const QS=[{"q": "Ferimento sangrando muito: o que fazer primeiro?", "a": ["Lavar com álcool", "Apertar o local com um pano limpo", "Passar pó de café", "Deixar sangrar para limpar"], "t": 20, "w": 1, "f": "Se o pano encharcar, coloque outro por cima sem tirar o primeiro.", "k": "emYxeA=="}, {"q": "Preso em areia movediça, o que fazer?", "a": ["Ficar parado em pé", "Se debater para sair", "Deitar de costas e se mexer devagar", "Pular"], "t": 20, "w": 2, "f": "O corpo humano é menos denso que a areia movediça. Deitado, você boia.", "k": "emYyeA=="}, {"q": "Como deixar uma pessoa desacordada, mas respirando, enquanto o socorro não chega?", "a": ["Sentada", "Deitada de lado (posição lateral de segurança)", "De bruços", "De barriga para cima com as pernas para o alto"], "t": 20, "w": 2, "f": "De lado, se ela vomitar, não se engasga.", "k": "emYxeA=="}, {"q": "Tempestade de raios em campo aberto: onde é mais seguro?", "a": ["Perto de uma cerca de arame", "Dentro do rio", "Dentro de um carro fechado ou de um prédio", "Debaixo de uma árvore"], "t": 20, "w": 2, "f": "O carro protege porque a lataria conduz o raio por fora, e não por causa dos pneus.", "k": "emYyeA=="}, {"q": "Correnteza de retorno te puxando para o fundo do mar: o que fazer?", "a": ["Nadar contra até cansar", "Nadar paralelo à praia", "Mergulhar fundo", "Nadar direto para a areia"], "t": 20, "w": 1, "f": "A corrente é estreita. Saindo dela de lado, dá para voltar. Se cansar, boie e acene.", "k": "emYxeA=="}, {"q": "Por que não se deve beber água do mar?", "a": ["É gelada demais", "Tem bactérias demais", "Dá alergia", "O sal desidrata o corpo ainda mais"], "t": 20, "w": 1, "f": "Os rins gastam mais água para eliminar o sal do que a água do mar fornece.", "k": "emYzeA=="}, {"q": "Num acidente, qual é a primeira coisa a fazer?", "a": ["Tirar o capacete do motociclista", "Mover a vítima", "Dar água para a vítima", "Ver se o local é seguro para você"], "t": 20, "w": 2, "f": "Socorrista ferido não ajuda ninguém. E nunca tire o capacete de um motociclista acidentado.", "k": "emYzeA=="}, {"q": "Num incêndio com fumaça, como se deslocar?", "a": ["Agachado, perto do chão", "Em pé, correndo", "De olhos fechados", "Em pé, prendendo a respiração"], "t": 20, "w": 1, "f": "A fumaça quente sobe; o ar mais limpo fica perto do chão.", "k": "emYweA=="}, {"q": "Numa enchente, que altura de água correndo já pode derrubar um adulto?", "a": ["2 metros", "1 metro", "Uns 50 cm", "Uns 15 cm"], "t": 20, "w": 3, "f": "Com uns 60 cm, a correnteza já pode arrastar um carro.", "k": "emYzeA=="}, {"q": "Sangramento pelo nariz: qual é o certo?", "a": ["Assoar com força", "Inclinar a cabeça para a frente e apertar o nariz", "Inclinar a cabeça para trás", "Deitar de barriga para cima"], "t": 20, "w": 2, "f": "Inclinar para trás faz o sangue descer pela garganta.", "k": "emYxeA=="}, {"q": "No hemisfério sul, qual constelação ajuda a achar o Sul?", "a": ["Ursa Maior", "Escorpião", "Cruzeiro do Sul", "Órion"], "t": 20, "w": 2, "f": "Prolongue o braço maior da cruz umas 4,5 vezes para chegar ao polo sul celeste.", "k": "emYyeA=="}, {"q": "Num incêndio, o que fazer antes de abrir uma porta?", "a": ["Molhar a maçaneta", "Chutar a porta", "Abrir bem rápido", "Encostar as costas da mão para ver se está quente"], "t": 20, "w": 2, "f": "Se estiver quente, o fogo está do outro lado: procure outra saída.", "k": "emYzeA=="}, {"q": "Qual é o escorpião mais perigoso do Brasil?", "a": ["Escorpião-preto", "Escorpião-amarelo", "Escorpião-imperador", "Escorpião-marrom"], "t": 20, "w": 2, "f": "A fêmea se reproduz sem macho, por isso ele se espalha tão rápido nas cidades.", "k": "emYxeA=="}, {"q": "Alguém levou um choque e continua encostado no fio. O que fazer antes de tocar nele?", "a": ["Jogar água", "Tocar bem rápido", "Puxar pelo braço", "Desligar a energia"], "t": 20, "w": 1, "f": "Se não der para desligar, afaste a pessoa com algo seco que não conduz, como um cabo de vassoura de madeira.", "k": "emYzeA=="}, {"q": "Sem filtro, qual é o jeito mais seguro de deixar a água de um rio própria para beber?", "a": ["Deixar 10 minutos no sol", "Coar num pano", "Ferver", "Misturar açúcar"], "t": 20, "w": 1, "f": "Ferver por pelo menos 1 minuto mata bactérias, vírus e parasitas. O pano só tira a sujeira.", "k": "emYyeA=="}, {"q": "Achou um cogumelo desconhecido na mata. Dá para saber se pode comer?", "a": ["Sim, se o cheiro for bom", "Não, só um especialista identifica com segurança", "Sim, se algum bicho comeu", "Sim, se não mudar de cor ao ser cortado"], "t": 20, "w": 2, "f": "Alguns cogumelos mortais são quase iguais aos comestíveis e nem têm gosto ruim.", "k": "emYxeA=="}, {"q": "Qual cobra causa a maioria dos acidentes no Brasil?", "a": ["Surucucu", "Coral-verdadeira", "Jararaca", "Cascavel"], "t": 20, "w": 2, "f": "A coral-verdadeira tem um veneno fortíssimo, mas é tímida e quase não pica.", "k": "emYyeA=="}, {"q": "Como se escreve SOS em código Morse?", "a": ["·· —— ··", "··· ——— ···", "·—· ·—· ·—·", "——— ··· ———"], "t": 20, "w": 2, "f": "Três curtos, três longos, três curtos. Dá para fazer com lanterna, apito ou batidas.", "k": "emYxeA=="}, {"q": "O que fazer com uma pessoa com hipotermia?", "a": ["Dar bebida alcoólica", "Tirar a roupa molhada e aquecer aos poucos", "Esfregar gelo na pele", "Colocar num banho bem quente na hora"], "t": 20, "w": 2, "f": "O álcool dá sensação de calor, mas faz o corpo perder calor mais rápido.", "k": "emYxeA=="}, {"q": "Picada de cobra: o que fazer?", "a": ["Cortar o local da picada", "Chupar o veneno", "Manter a pessoa calma e levar ao hospital", "Fazer um torniquete"], "t": 20, "w": 1, "f": "O único tratamento é o soro antiofídico. Torniquete e corte pioram a lesão.", "k": "emYyeA=="}, {"q": "Qual é o número do SAMU?", "a": ["190", "193", "192", "199"], "t": 20, "w": 1, "f": "190 é a Polícia Militar, 193 os Bombeiros e 199 a Defesa Civil.", "k": "emYyeA=="}, {"q": "Qual é o número da Defesa Civil?", "a": ["197", "193", "191", "199"], "t": 20, "w": 3, "f": "191 é a Polícia Rodoviária Federal e 197, a Polícia Civil.", "k": "emYzeA=="}, {"q": "Dentro de casa, durante um terremoto, o recomendado é:", "a": ["Abaixar, se cobrir sob uma mesa firme e se segurar", "Ficar no batente da porta", "Descer pelo elevador", "Correr para a rua"], "t": 20, "w": 2, "f": "O batente da porta é um mito antigo: em casas modernas ele não é mais forte que o resto.", "k": "emYweA=="}, {"q": "O Sol nasce mais ou menos em qual direção?", "a": ["Sul", "Norte", "Leste", "Oeste"], "t": 20, "w": 1, "f": "Ao longo do ano ele varia um pouco para o norte ou para o sul.", "k": "emYyeA=="}, {"q": "Musgo no tronco das árvores serve para achar o norte?", "a": ["Ele aponta onde tem água", "Não, não é confiável", "Sim, ele sempre aponta o sul", "Sim, ele sempre aponta o norte"], "t": 20, "w": 3, "f": "O musgo cresce onde há sombra e umidade, e isso muda de lugar para lugar.", "k": "emYxeA=="}, {"q": "Que manobra se usa em alguém engasgado que não consegue falar nem tossir?", "a": ["Respiração boca a boca", "Manobra de Valsalva", "Manobra de Heimlich", "Posição lateral de segurança"], "t": 20, "w": 1, "f": "A manobra de Valsalva é soprar com nariz e boca fechados, para destapar o ouvido.", "k": "emYyeA=="}, {"q": "Pela \"regra dos 3\", quanto tempo uma pessoa aguenta, em média, sem água?", "a": ["3 semanas", "3 meses", "3 dias", "3 horas"], "t": 20, "w": 1, "f": "A regra: 3 minutos sem ar, 3 horas sem abrigo no frio extremo, 3 dias sem água e 3 semanas sem comida.", "k": "emYyeA=="}, {"q": "Como tirar o ferrão de uma abelha?", "a": ["Raspar com a unha ou um cartão", "Apertar com os dedos", "Espremer a bolsinha de veneno", "Deixar o ferrão lá"], "t": 20, "w": 3, "f": "O mais importante é tirar logo; raspar evita apertar a bolsinha e injetar mais veneno.", "k": "emYweA=="}, {"q": "Perdido na mata, o que os especialistas recomendam primeiro?", "a": ["Parar, ficar calmo e não sair do lugar", "Subir na árvore mais alta", "Correr para não escurecer", "Andar até achar uma estrada"], "t": 20, "w": 2, "f": "Andar sem rumo afasta você de quem está procurando.", "k": "emYweA=="}, {"q": "Na RCP em adulto, quanto o peito deve afundar a cada compressão?", "a": ["De 1 a 2 cm", "De 10 a 12 cm", "Cerca de 3 cm", "De 5 a 6 cm"], "t": 20, "w": 3, "f": "E é preciso deixar o peito voltar totalmente entre uma compressão e outra.", "k": "emYzeA=="}, {"q": "Quais são os três elementos do triângulo do fogo?", "a": ["Combustível, oxigênio e calor", "Calor, luz e fumaça", "Água, ar e terra", "Gás, faísca e madeira"], "t": 20, "w": 2, "f": "Tirando qualquer um dos três, o fogo apaga.", "k": "emYweA=="}, {"q": "O que fazer primeiro numa queimadura leve?", "a": ["Passar manteiga", "Água corrente fria por uns 20 minutos", "Estourar as bolhas", "Passar pasta de dente"], "t": 20, "w": 1, "f": "Manteiga e pasta de dente prendem o calor e aumentam o risco de infecção.", "k": "emYxeA=="}, {"q": "Panela de óleo pegando fogo: como apagar?", "a": ["Jogar água", "Jogar farinha", "Tampar a panela e desligar o fogo", "Assoprar"], "t": 20, "w": 1, "f": "Água no óleo quente vira vapor na hora e espalha as chamas.", "k": "emYyeA=="}, {"q": "Na natureza, repetir algo 3 vezes (3 apitos, 3 fogueiras) quer dizer:", "a": ["Pedido de socorro", "Estou indo embora", "Achei água", "Está tudo bem"], "t": 20, "w": 2, "f": "Um apito é fácil de ouvir de longe e gasta bem menos energia que gritar.", "k": "emYweA=="}, {"q": "Qual gás é perigoso justamente por não ter cor nem cheiro?", "a": ["Amônia", "Cloro", "Monóxido de carbono", "Gás de cozinha"], "t": 20, "w": 2, "f": "O gás de cozinha ganha um cheiro artificial justamente para ser percebido.", "k": "emYyeA=="}, {"q": "Qual sinal na praia pode indicar que um tsunami está chegando?", "a": ["Ondas bem pequenas", "O mar recua de repente, muito além do normal", "Maré mais alta que o normal", "Chuva forte"], "t": 20, "w": 2, "f": "Ao ver isso, corra para um lugar alto, sem esperar a onda.", "k": "emYxeA=="}, {"q": "Por que evitar contato com a água de enchente?", "a": ["Risco de leptospirose", "Risco de malária", "Risco de raiva", "Risco de dengue"], "t": 20, "w": 2, "f": "A bactéria vem da urina de ratos e entra por feridas na pele.", "k": "emYweA=="}, {"q": "Numa noite gelada, sem abrigo, o que costuma matar primeiro?", "a": ["O frio (hipotermia)", "A fome", "A sede", "O cansaço"], "t": 20, "w": 2, "f": "Por isso, perdido na natureza, a prioridade é abrigo, depois água e só então comida.", "k": "emYweA=="}, {"q": "Na massagem cardíaca (RCP) em adulto, qual é o ritmo recomendado?", "a": ["150 a 180 por minuto", "60 a 80 por minuto", "30 a 40 por minuto", "100 a 120 compressões por minuto"], "t": 20, "w": 2, "f": "Dá para seguir o ritmo de \"Stayin' Alive\", dos Bee Gees.", "k": "emYzeA=="}, {"q": "Qual mosquito transmite dengue, zika e chikungunya?", "a": ["Culex (pernilongo)", "Anopheles", "Mosquito-palha", "Aedes aegypti"], "t": 20, "w": 1, "f": "O Anopheles transmite malária e o mosquito-palha, leishmaniose.", "k": "emYzeA=="}];
+{
+const $=id=>document.getElementById(id);
+const L="ABCD";
+const key=q=>+atob(q.k)[2];
+let S={screen:"home",i:0,pts:0,ok:0,picked:null,gained:0};
+let me="",scores=[],timer=null,t0=0,saved=false,online=false;
+function show(s){S.screen=s;for(const x of["home","play","end"])$(x).hidden=x!==s;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function ask(){
+  const q=QS[S.i];S.picked=null;
+  const w=q.w||1;$("qn").textContent=`Pergunta ${S.i+1} de ${QS.length} · ${["","fácil","média","difícil"][w]||""} · peso ×${w} (até ${(1000*w).toLocaleString("pt-BR")} pts)`;
+  $("sc").textContent=`${S.pts.toLocaleString("pt-BR")} pts`;
+  $("prog").textContent=`${S.ok} acertos até agora`;
+  $("qt").textContent=q.q;
+  $("ans").innerHTML=q.a.map((a,j)=>`<button data-j="${j}"><span>${L[j]}</span>${esc(a)}</button>`).join("");
+  $("fb").hidden=true;
+  t0=performance.now();clearInterval(timer);timer=setInterval(tick,100);tick();
+}
+function tick(){
+  const q=QS[S.i],left=Math.max(0,q.t-(performance.now()-t0)/1000);
+  $("clk").textContent=Math.ceil(left);$("tb").style.width=(left/q.t*100)+"%";
+  if(left<=0)answer(-1);
+}
+function answer(j){
+  if(S.picked!==null)return;clearInterval(timer);
+  const q=QS[S.i],c=key(q),el=(performance.now()-t0)/1000;S.picked=j;
+  const hit=j===c;S.gained=hit?Math.round(1000*(q.w||1)*(1-Math.min(1,el/q.t)/2)):0;
+  if(hit){S.pts+=S.gained;S.ok++}
+  [...$("ans").children].forEach((b,k)=>{b.disabled=true;b.classList.toggle("dim",k!==c);b.classList.toggle("right",k===c)});
+  const fb=$("fb");fb.className="fb "+(hit?"ok":"bad");fb.hidden=false;
+  $("fbh").textContent=hit?`Acertou! +${S.gained}`:(j<0?"Tempo esgotado!":"Errou!");
+  $("fbt").textContent=(hit?"":`Resposta: ${q.a[c]}. `)+q.f;
+  $("nx").textContent=S.i===QS.length-1?"Ver resultado":"Próxima";
+  $("sc").textContent=`${S.pts.toLocaleString("pt-BR")} pts`;
+  $("nx").focus();
+}
+function next(){S.i++;if(S.i<QS.length)ask();else finish();}
+
+async function finish(){
+  show("end");$("ept").textContent=S.pts.toLocaleString("pt-BR");$("eok").textContent=S.ok;
+  $("eh").textContent=S.ok>=34?"Sobrevivente nato!":S.ok>=24?"Mandou bem!":S.ok>=14?"Nada mal!":"Bora estudar!";
+  $("prog").textContent="Quiz concluído";
+  try{localStorage.setItem("quizSobrevDone",JSON.stringify({name:me,pts:S.pts,ok:S.ok}))}catch(e){}
+  if(!saved){
+    $("esave").textContent="Salvando no ranking…";
+    try{const r=await fetch("api/scores",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:me,pts:S.pts,ok:S.ok})});
+      if(r.ok){saved=true;$("esave").textContent="Seu resultado está no ranking.";await load()}
+      else $("esave").textContent=r.status===409?"Esse nome já está no ranking, então este resultado não entrou.":"Não deu pra salvar no ranking. Mostra a tela pra galera!";
+    }catch(e){$("esave").textContent="Sem servidor de ranking (página aberta como arquivo). Mostra a tela pra galera!"}
+  }
+  renderRank();
+}
+function renderRank(){
+  const rows=[...scores].sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.at-b.at);
+  const mine=me.trim().toLowerCase();
+  const html=rows.length?rows.map((r,k)=>{const isMe=mine&&r.name.toLowerCase()===mine;return `<li class="${isMe?"me":""}"><span class="n">${k+1}</span><span class="nm">${esc(r.name)}${isMe?" (você)":""}</span><span class="p">${Number(r.pts).toLocaleString("pt-BR")}</span></li>`}).join("")
+    :`<li><span class="n">–</span><span class="nm muted">${online?"Ninguém jogou ainda. Seja o primeiro!":"Ranking indisponível (sem servidor)"}</span><span></span></li>`;
+  $("rk").innerHTML=html;$("rk2").innerHTML=html;
+  const pos=rows.findIndex(r=>mine&&r.name.toLowerCase()===mine);$("epos").textContent=pos>=0?pos+1+"º":"–";
+}
+async function load(){
+  try{const r=await fetch("api/scores",{cache:"no-store"});if(!r.ok)throw 0;scores=await r.json();online=true}catch(e){online=false}
+  renderRank();
+}
+$("go").onclick=()=>{
+  const n=$("nm").value.trim();
+  if(!n){$("nm").focus();$("nm").placeholder="Coloca seu nome primeiro :)";return}
+  if(online&&scores.some(r=>r.name.toLowerCase()===n.toLowerCase())){$("already").hidden=false;$("already").textContent="Esse nome já jogou. Usa outro (ou um apelido)!";return}
+  me=n;try{localStorage.setItem("quizSobrevName",n)}catch(e){}
+  S.i=0;S.pts=0;S.ok=0;$("already").hidden=true;show("play");ask()};
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
+$("ans").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)answer(+b.dataset.j)};
+$("nx").onclick=next;
+addEventListener("keydown",e=>{if(S.screen!=="play")return;const k="1234abcd".indexOf(e.key.toLowerCase());if(k>=0&&S.picked===null)answer(k%4);else if(e.key==="Enter"&&S.picked!==null){e.preventDefault();next()}});
+try{const n=localStorage.getItem("quizSobrevName");if(n)$("nm").value=n;
+  const d=JSON.parse(localStorage.getItem("quizSobrevDone")||"null");
+  if(d){me=d.name;$("go").disabled=true;$("go").style.opacity=.5;$("nm").disabled=true;const a=$("already");a.hidden=false;a.textContent=`Você já jogou: ${Number(d.pts).toLocaleString("pt-BR")} pontos e ${d.ok} acertos. Agora é torcer!`}
+}catch(e){}
+load();setInterval(()=>{if(S.screen!=="play")load()},3000);
+}
+</script>
+</body>
+</html>

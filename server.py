@@ -1,9 +1,10 @@
 """Quiz da ilha: servidor dos quizzes com ranking compartilhado (só biblioteca padrão).
 
-Serve três jogos, cada um com seu ranking:
+Serve quatro jogos, cada um com seu ranking:
   /         quiz geek                       (index.html, ranking.json)
   /geral/   quiz de conhecimentos gerais    (geral.html, ranking-geral.json)
   /jogos/   quiz de games, Marvel e animes  (jogos.html, ranking-jogos.json)
+  /sobrevivencia/  quiz de sobrevivência   (sobrevivencia.html, ranking-sobrevivencia.json)
 
 Rodar:  python server.py          (outra porta: python server.py 9000)
 """
@@ -35,6 +36,7 @@ class Quiz:
 QUIZZES = {
     "/geral": Quiz("geral.html", "ranking-geral.json"),
     "/jogos": Quiz("jogos.html", "ranking-jogos.json"),
+    "/sobrevivencia": Quiz("sobrevivencia.html", "ranking-sobrevivencia.json"),
     "": Quiz("index.html", "ranking.json"),
 }
 
@@ -109,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         # zera o ranking: curl -X DELETE http://localhost:8080/api/scores
-        #             ou: curl -X DELETE http://localhost:8080/geral/api/scores  (ou /jogos/...)
+        #             ou: curl -X DELETE http://localhost:8080/geral/api/scores  (ou /jogos/..., /sobrevivencia/...)
         quiz, path = route(self.path)
         if path != "/api/scores":
             return self.send(404)
@@ -153,5 +155,6 @@ if __name__ == "__main__":
         print(f"  Quiz geek:                 http://{ip}:{port}/")
         print(f"  Quiz conhecimentos gerais: http://{ip}:{port}/geral/")
         print(f"  Quiz games/Marvel/animes:  http://{ip}:{port}/jogos/")
+        print(f"  Quiz sobrevivência:        http://{ip}:{port}/sobrevivencia/")
         print(f"  (nesta máquina: http://localhost:{port})", flush=True)
     server.serve_forever()
