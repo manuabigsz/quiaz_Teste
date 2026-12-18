@@ -1,6 +1,6 @@
 // Quiz da ilha: servidor dos quizzes com ranking compartilhado.
 // Serve o quiz geek em /, o de conhecimentos gerais em /geral/, o de games em /jogos/
-// e o de sobrevivência em /sobrevivencia/,
+// o de sobrevivência em /sobrevivencia/ e o da fazenda em /fazenda/,
 // cada um com seu ranking.
 // Rodar: go run .   (ou: go run . -addr :9000)
 package main
@@ -31,6 +31,9 @@ var pageJogos []byte
 
 //go:embed sobrevivencia.html
 var pageSobrev []byte
+
+//go:embed fazenda.html
+var pageFazenda []byte
 
 type Score struct {
 	Name string `json:"name"`
@@ -128,6 +131,7 @@ func main() {
 		"/geral/":         {page: pageGeral, file: "ranking-geral.json"},
 		"/jogos/":         {page: pageJogos, file: "ranking-jogos.json"},
 		"/sobrevivencia/": {page: pageSobrev, file: "ranking-sobrevivencia.json"},
+		"/fazenda/":       {page: pageFazenda, file: "ranking-fazenda.json"},
 	} {
 		prefix, q := prefix, q // go 1.20: cada volta do laço precisa da sua própria cópia
 		if b, err := os.ReadFile(q.file); err == nil {
@@ -150,6 +154,7 @@ func main() {
 		fmt.Printf("  Quiz conhecimentos gerais: http://%s:%s/geral/\n", ip, port)
 		fmt.Printf("  Quiz games/Marvel/animes:  http://%s:%s/jogos/\n", ip, port)
 		fmt.Printf("  Quiz sobrevivência:        http://%s:%s/sobrevivencia/\n", ip, port)
+		fmt.Printf("  Quiz da fazenda:           http://%s:%s/fazenda/\n", ip, port)
 	}
 	fmt.Printf("  (nesta máquina: http://localhost:%s)\n", port)
 	log.Fatal(http.ListenAndServe(*addr, nil))

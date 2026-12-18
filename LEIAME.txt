@@ -11,16 +11,18 @@ Uma pessoa roda o servidor e todo mundo joga pelo navegador, cada um na sua máq
      quiz conhecimentos gerais: http://10.x.x.x:8080/geral/
      quiz games/Marvel/animes:  http://10.x.x.x:8080/jogos/
      quiz sobrevivência:        http://10.x.x.x:8080/sobrevivencia/
+     quiz da fazenda:           http://10.x.x.x:8080/fazenda/
 3. Cada um coloca o nome, joga as 40 perguntas e entra no ranking (atualiza sozinho).
 
-- Cada quiz tem seu ranking: ranking.json (geek), ranking-geral.json (gerais), ranking-jogos.json (games) e
-  ranking-sobrevivencia.json (sobrevivência).
+- Cada quiz tem seu ranking: ranking.json (geek), ranking-geral.json (gerais), ranking-jogos.json (games),
+  ranking-sobrevivencia.json (sobrevivência) e ranking-fazenda.json (fazenda).
 - Cada nome joga uma vez só.
 - Para zerar o ranking (só na máquina do servidor):
     curl -X DELETE http://localhost:8080/api/scores         (geek)
     curl -X DELETE http://localhost:8080/geral/api/scores   (gerais)
     curl -X DELETE http://localhost:8080/jogos/api/scores   (games)
     curl -X DELETE http://localhost:8080/sobrevivencia/api/scores   (sobrevivência)
+    curl -X DELETE http://localhost:8080/fazenda/api/scores   (fazenda)
   ou apague o ranking.json com o servidor parado.
 - Se o firewall perguntar, libere o acesso na rede privada.
 - Abrir o index.html direto (sem servidor) também funciona, só que sem ranking.
