@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: quiz-geek-da-ilha
+    runtime: python
+    plan: free
+    buildCommand: "echo sem dependencias"
+    startCommand: "python server.py"
