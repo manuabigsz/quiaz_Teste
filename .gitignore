@@ -1,4 +1,3 @@
-ranking.json
-ranking-geral.json
+ranking*.json
 __pycache__/
 *.exe

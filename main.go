@@ -1,5 +1,6 @@
 // Quiz da ilha: servidor dos quizzes com ranking compartilhado.
-// Serve o quiz geek em / e o de conhecimentos gerais em /geral/, cada um com seu ranking.
+// Serve o quiz geek em /, o de conhecimentos gerais em /geral/ e o de games em /jogos/,
+// cada um com seu ranking.
 // Rodar: go run .   (ou: go run . -addr :9000)
 package main
 
@@ -23,6 +24,9 @@ var pageGeek []byte
 
 //go:embed geral.html
 var pageGeral []byte
+
+//go:embed jogos.html
+var pageJogos []byte
 
 type Score struct {
 	Name string `json:"name"`
@@ -118,6 +122,7 @@ func main() {
 	for prefix, q := range map[string]*Quiz{
 		"/":       {page: pageGeek, file: "ranking.json"},
 		"/geral/": {page: pageGeral, file: "ranking-geral.json"},
+		"/jogos/": {page: pageJogos, file: "ranking-jogos.json"},
 	} {
 		prefix, q := prefix, q // go 1.20: cada volta do laço precisa da sua própria cópia
 		if b, err := os.ReadFile(q.file); err == nil {
@@ -138,6 +143,7 @@ func main() {
 	for _, ip := range localIPs() {
 		fmt.Printf("  Quiz geek:                 http://%s:%s/\n", ip, port)
 		fmt.Printf("  Quiz conhecimentos gerais: http://%s:%s/geral/\n", ip, port)
+		fmt.Printf("  Quiz games/Marvel/animes:  http://%s:%s/jogos/\n", ip, port)
 	}
 	fmt.Printf("  (nesta máquina: http://localhost:%s)\n", port)
 	log.Fatal(http.ListenAndServe(*addr, nil))

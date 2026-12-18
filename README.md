@@ -1,9 +1,10 @@
 # Quiz da ilha
 
-Dois quizzes estilo Kahoot, servidos pelo mesmo servidor, cada um com seu ranking:
+Três quizzes estilo Kahoot, servidos pelo mesmo servidor, cada um com seu ranking:
 
 - **Quiz geek** (`/`): 40 perguntas difíceis de filmes, séries, games, anime, HQs e RPG.
 - **Quiz de conhecimentos gerais** (`/geral/`): 40 perguntas de IA, atualidades, mundo e conhecimentos gerais.
+- **Quiz de games, Marvel e animes** (`/jogos/`): 40 perguntas de LoL, Minecraft, Terraria e outros jogos, Marvel e animes famosos.
 
 Cada pessoa joga no próprio navegador e o resultado entra no ranking. Cada pergunta tem peso 1, 2 ou 3, e as difíceis valem mais.
 
@@ -25,13 +26,14 @@ No plano free o serviço dorme depois de 15 minutos sem acesso (o primeiro acess
 
 ## Ranking
 
-- Quiz geek: salvo em `ranking.json`. Conhecimentos gerais: `ranking-geral.json`. Cada nome joga uma vez em cada quiz.
-- Zerar (na máquina do servidor): `curl -X DELETE http://localhost:8080/api/scores` (geek) ou `curl -X DELETE http://localhost:8080/geral/api/scores` (gerais).
+- Quiz geek: salvo em `ranking.json`. Conhecimentos gerais: `ranking-geral.json`. Games: `ranking-jogos.json`. Cada nome joga uma vez em cada quiz.
+- Zerar (na máquina do servidor): `curl -X DELETE http://localhost:8080/api/scores` (geek) ou `curl -X DELETE http://localhost:8080/geral/api/scores` (gerais) ou `curl -X DELETE http://localhost:8080/jogos/api/scores` (games).
 
 ## Arquivos
 
 - `index.html`: o quiz geek (perguntas embutidas; abre até sem servidor, só que sem ranking)
 - `geral.html`: o quiz de conhecimentos gerais, mesmo jogo com outras perguntas
+- `jogos.html`: o quiz de games, Marvel e animes
 - `server.py`: servidor em Python, só biblioteca padrão
 - `main.go`: o mesmo servidor em Go
 - `Dockerfile`: para publicar no Railway, Northflank e afins
